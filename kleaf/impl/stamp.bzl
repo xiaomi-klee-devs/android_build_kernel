@@ -83,21 +83,8 @@ def _write_localversion(ctx):
                 echo "Invalid KMI_GENERATION $KMI_GENERATION" >&2
                 exit 1
             fi
-            scmversion=""
             stable_scmversion=$({stable_scmversion_cmd})
-            scmversion_prefix=
-            if [[ "$android_release" == "mainline" ]]; then
-                scmversion_prefix="-mainline"
-            elif [[ -n "$android_release" ]] && [[ -n "$KMI_GENERATION" ]]; then
-                scmversion_prefix="-$android_release-$KMI_GENERATION"
-            elif [[ -n "$android_release" ]] && [[ -z "$KMI_GENERATION" ]]; then
-                echo "KMI_GENERATION is not set but BRANCH is ${{BRANCH}}" >&2
-                exit 1
-            elif [[ -z "$android_release" ]] && [[ -n "$KMI_GENERATION" ]]; then
-                echo "No Android release can be extracted from BRANCH=${{BRANCH}} but KMI_GENERATION is ${{KMI_GENERATION}}" >&2
-                exit 1
-            fi
-            scmversion="${{scmversion_prefix}}${{stable_scmversion}}"
+            scmversion="${{stable_scmversion}}"
             echo $scmversion
         ) > {out_path}
     """.format(
