@@ -27,6 +27,9 @@ build --experimental_writable_outputs
 # Control auto-load modules
 common --incompatible_autoload_externally=+@rules_cc,-@rules_python,-@rules_shell,-@rules_android,-@rules_java,-@protobuf,-@com_google_protobuf
 common --noincompatible_enable_proto_toolchain_resolution
+
+# Legacy vendor BUILD files use glob() to test for file existence.
+common --incompatible_disallow_empty_glob=false
 # See bazel.py for additional flags.
 
 # Suppress deprecation warnings from external protobuf (b/542576297)
@@ -48,6 +51,12 @@ common:no_internet --@@rules_python+//python/config_settings:bootstrap_impl=scri
 # Disable rules_rust's automatic sysroot generation globally to align with GBL's
 # bare-metal requirements, ensuring consistent compiler behavior across the workspace.
 common --@@rules_rust+//rust/settings:toolchain_generated_sysroot=false
+
+# Work around bazelbuild/bazel#28915: with merged Skyframe analysis/execution,
+# external repos first discovered during analysis of exec-config ("[for tool]")
+# actions are missing from <execroot>/external, so their sources cannot be found.
+build --noexperimental_merged_skyframe_analysis_execution
+run --noexperimental_merged_skyframe_analysis_execution
 
 # Always dump full test results
 test --test_output=errors --test_summary=terse
