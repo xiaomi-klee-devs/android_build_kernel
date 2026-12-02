@@ -29,5 +29,4 @@ common:no_internet --repository_disable_download
 # --config=internet: Relax the block on network access.
 common:internet --norepository_disable_download
 
-# Disable internet access by default.
-common --config=no_internet
+# Internet access is enabled by default. Pass --config=no_internet to block it.
